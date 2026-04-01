@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENG151 - Quiz Bank</title>
+<style>
+    :root {
+        --bg-color: #f5f5f5;
+        --q-bg: #eef4f8;
+        --border-color: #dee2e6;
+        --primary-color: #0f3c5c;
+        --text-color: #1a202c;
+    }
+    body {
+        background-color: var(--bg-color);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: var(--text-color);
+        margin: 0;
+        padding: 0;
+    }
+    header {
+        background-color: white;
+        padding: 15px 30px;
+        border-bottom: 3px solid var(--primary-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .student-name {
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: var(--primary-color);
+    }
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+    .login-box, .result-box {
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        text-align: center;
+        max-width: 400px;
+        margin: 50px auto;
+    }
+    .login-box h2, .result-box h2 {
+        margin-top: 0;
+        color: var(--primary-color);
+    }
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+    .form-group select, .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        font-size: 16px;
+        box-sizing: border-box;
+    }
+    .btn {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        font-size: 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        width: 100%;
+        transition: background 0.3s;
+    }
+    .btn:hover {
+        background-color: #0a2b42;
+    }
+    .passage-box {
+        background: white;
+        padding: 25px;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        margin-bottom: 30px;
+        line-height: 1.7;
+        font-size: 15px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .passage-box h3 {
+        margin-top: 0;
+        color: var(--primary-color);
+    }
+    .question-wrapper {
+        display: flex;
+        margin-bottom: 25px;
+        align-items: stretch;
+    }
+    .q-info {
+        width: 130px;
+        min-width: 130px;
+        background: white;
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        color: #333;
+        border-radius: 4px;
+    }
+    .q-info strong {
+        font-size: 15px;
+        margin-bottom: 8px;
+    }
+    .q-info span {
+        margin-bottom: 5px;
+        color: #555;
+    }
+    .q-info .flag {
+        margin-top: 10px;
+        color: #6c757d;
+        cursor: pointer;
+    }
+    .q-info .flag:before {
+        content: "⚑ ";
+    }
+    .q-content {
+        flex: 1;
+        background: var(--q-bg);
+        padding: 20px 25px;
+        margin-left: 20px;
+        border-radius: 4px;
+        border: 1px solid #d4e3eb;
+    }
+    .q-text {
+        margin-bottom: 15px;
+        font-weight: 500;
+        font-size: 15px;
+    }
+    .option-label {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 12px;
+        cursor: pointer;
+        font-size: 14.5px;
+    }
+    .option-label input {
+        margin-top: 3px;
+        margin-right: 10px;
+        cursor: pointer;
+    }
+    .clear-choice {
+        color: #0056b3;
+        font-size: 13px;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-block;
+        margin-top: 10px;
+    }
+    .clear-choice:hover {
+        text-decoration: underline;
+    }
+    .submit-container {
+        text-align: right;
+        margin-top: 30px;
+        margin-bottom: 50px;
+    }
+    .submit-container .btn {
+        width: auto;
+    }
+    .error-msg {
+        color: red;
+        font-size: 14px;
+        margin-top: -10px;
+        margin-bottom: 15px;
+        display: none;
+    }
+    #quiz-screen, #result-screen {
+        display: none;
+    }
+    .sarcastic-msg {
+        font-size: 18px;
+        font-weight: bold;
+        margin-top: 20px;
+        color: #333;
+        direction: rtl;
+    }
+    .score-display {
+        font-size: 40px;
+        font-weight: bold;
+        color: var(--primary-color);
+        margin: 20px 0;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <div>ENG151 - Exam Platform</div>
+    <div class="student-name">Student: Mohamed Atef</div>
+</header>
+
+<div class="container">
+    <div id="login-screen" class="login-box">
+        <h2>Select Quiz Model</h2>
+        <div class="form-group">
+            <label for="quiz-select">Choose Model:</label>
+            <select id="quiz-select">
+                <option value="1">Model 1</option>
+                <option value="2">Model 2</option>
+                <option value="3">Model 3</option>
+                <option value="4">Model 4</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="quiz-password">Password:</label>
+            <input type="password" id="quiz-password" placeholder="Enter Quiz Password">
+        </div>
+        <div id="login-error" class="error-msg">Incorrect password for the selected model.</div>
+        <button class="btn" onclick="startQuiz()">Start Attempt</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div id="passage-container"></div>
+        <div id="questions-container"></div>
+        <div class="submit-container">
+            <button class="btn" onclick="submitQuiz()">Finish attempt ...</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="result-box">
+        <h2>Quiz Results</h2>
+        <div class="score-display" id="score-text">0 / 30</div>
+        <div class="sarcastic-msg" id="sarcastic-text"></div>
+        <button class="btn" style="margin-top: 30px;" onclick="location.reload()">Return to Home</button>
+    </div>
+</div>
+
+<script>
+    // Data Extraction (Strictly from the provided PDF content)
+
+    // Passages and their specific questions
+    const passages = [
+        {
+            text: `The term culture is used by sociologists to refer to the sum total of a particular group of people's way of life. It is a comprehensive concept that includes traditions, values, customs, beliefs, practices, and products that make it possible for people to interact positively with the environment around them and obtain their needs from it. Humans have certain needs that must be met. Food for example must be obtained, security guaranteed, intra-group conflict avoided or minimized, and community of the group assured. These are all functions that are fulfilled through culture. Since humans, unlike other animals, do not possess inborn instincts to tell them what to eat and what not to eat, how to obtain their food from the physical environment around them, and what dangers to avoid and how to avoid them, they have developed sets of rules that guide them and products that they utilize in their pursuit of their needs. Culture, therefore, has both material and nonmaterial components. The material components of culture include all the physical objects that the group has discovered, invented, or borrowed from another group, and to which they have attached meaning and value. They encompass items from the physical environment such as plants, crops, trees, minerals, and animals, as well as tools such ploughs, hammers, crop dusters, and satellites. They include products varying from toothpaste to facial creams to television sets. The material components of culture are therefore, things that we can see and touch. The nonmaterial components on the other hand are intangible products that can neither be seen or touched. They can be discerned, however, through their impact and influence on what people do or do not do: on what they produce or do not produce, on what they eat or do not eat, on what they wear or do not wear.`,
+            qs: [
+                { q: "The word 'comprehensive' in the passage is closest in meaning to", opts: ["Limited", "Complete", "Simple", "Confusing"], ans: 1 },
+                { q: "The word 'obtain' in the passage is closest in meaning to:", opts: ["Lose", "Refuse", "Acquire", "Destroy"], ans: 2 },
+                { q: "What is the meaning of 'intra-group' as used in the text?", opts: ["Between different countries", "Within the same group", "Outside the community", "Among animals"], ans: 1 },
+                { q: "The word 'intangible' most nearly means:", opts: ["Visible", "Touching", "Not able to be touched", "Heavy"], ans: 2 },
+                { q: "What does the word 'discerned' most nearly mean in the passage?", opts: ["Ignored", "Understood", "Forgotten", "Hidden"], ans: 1 }
+            ]
+        },
+        {
+            text: `Beliefs, a component of nonmaterial culture, are conceptions of the world and how it works and the individual's place within it. They define what people accept as true or reject as false and exert powerful influence on people's actions and behaviour. An example of beliefs is the notion that illness is caused by disruptions to the flow of the "qi," which is vital life energy that flows through the body. That belief gives rise to certain specific actions and behaviours intended to cure the illness by removing these disruptions and restoring balance to the body. Another example is the belief that there is life after death. This belief results in certain specific actions and behaviours intended to ensure a blissful and contented afterlife, free of suffering and torment. Another component of nonmaterial culture is values. This concept has its roots in beliefs and refers to the shared conceptions of what is good and what is bad, of what is desirable and what is not desirable, of what is important and what is not. Values, for example result in people opting to dress in certain styles and to reject others. It is values that determine an individual's behaviour when his or her wishes conflict with the group's wishes. The japanese axiom that "the nail that sticks out gets hammered" expresses the importance that Japanese society puts on maintaining harmony within the group. Norms are another component of nonmaterial culture. They are all the rules, both written and unwritten, that guide behaviour within the group and cover virtually every aspect of individual behaviour. Norms are derived from values. Where harmony is a social value, for example, an individual member of a group would win social approval if his or her behaviour were compatible with the group's needs and wishes regardless of his or her individual preferences. Actions that are regarded as "rocking the boat" would result in social sanctions against the perpetrator of these acts. Norms, for example, determine what appropriate modes of dress are for going to the office, for attending a job interview, for playing a sport, and for all the different social functions that an individual participates in.`,
+            qs: [
+                { q: "What does the word 'conceptions' most nearly mean in the sentence?", opts: ["Physical objects", "Ideas or understandings", "Scientific experiments", "Cultural traditions"], ans: 1 },
+                { q: "The word 'exert' in the phrase 'exert powerful influence' means:", opts: ["To remove completely", "To apply or use", "To ignore", "To measure"], ans: 1 },
+                { q: "What is the closest meaning of the word 'disruptions' in the text?", opts: ["Improvements", "Interruptions or disturbances", "Discoveries", "Agreements"], ans: 1 },
+                { q: "The word 'axiom' in the phrase 'Japanese axiom' refers to:", opts: ["A scientific theory", "A commonly accepted truth or principle", "A cultural object", "A written law"], ans: 1 },
+                { q: "What does the word 'sanctions' most nearly mean in the context of the text?", opts: ["Rewards", "Permissions", "Penalties or punishments", "Celebrations"], ans: 2 }
+            ]
+        },
+        {
+            text: `Antibiotics have been one of the most important medical discoveries in history, saving millions of lives by treating bacterial infections. However, in recent decades, a serious global health issue known as antibiotic resistance has emerged. Antibiotic resistance occurs when bacteria change in ways that make the drugs designed to kill them less effective or completely ineffective. One major cause of antibiotic resistance is the overuse and misuse of antibiotics. For example, some patients take antibiotics when they have viral infections such as the common cold or flu, even though antibiotics do not work against viruses. In other cases, patients may not complete the full course of antibiotics prescribed by their doctor, allowing some bacteria to survive and develop resistance. Another contributing factor is the use of antibiotics in agriculture. Farmers often give antibiotics to livestock to promote growth and prevent disease. This practice can lead to the development of resistant bacteria, which may then be transmitted to humans through food or environmental contact. Antibiotic resistance has serious consequences. Infections caused by resistant bacteria are more difficult to treat, require longer hospital stays, and may lead to higher medical costs and increased mortality. In some cases, doctors are forced to use stronger, more expensive drugs that may have more side effects. To combat antibiotic resistance, several measures can be taken. Healthcare professionals must prescribe antibiotics responsibly, and patients should follow medical advice carefully. Public awareness campaigns can educate people about the proper use of antibiotics. Additionally, scientists are working to develop new antibiotics and alternative treatments. In conclusion, antibiotic resistance is a growing global threat that requires coordinated efforts from individuals, healthcare providers, and governments. Without action, common infections may once again become life-threatening.`,
+            qs: [
+                { q: "What is antibiotic resistance?", opts: ["When antibiotics are too strong", "When bacteria become unaffected by antibiotics", "When viruses resist antibiotics", "When patients refuse treatment"], ans: 1 },
+                { q: "What is a major cause of antibiotic resistance?", opts: ["Drinking too much water", "Exercising regularly", "Overuse and misuse of antibiotics", "Eating healthy food"], ans: 2 },
+                { q: "Antibiotics are ineffective against which of the following?", opts: ["Bacteria", "Fungi", "Viruses", "Parasites"], ans: 2 },
+                { q: "What can happen if patients do not complete their antibiotic course?", opts: ["They recover faster", "All bacteria are killed", "Some bacteria survive and become resistant", "The medicine becomes stronger"], ans: 2 },
+                { q: "How are antibiotics used in agriculture?", opts: ["To improve soil quality", "To promote livestock growth and prevent disease", "To clean crops", "To increase water supply"], ans: 1 },
+                { q: "What is one consequence of antibiotic resistance?", opts: ["Shorter hospital stays", "Easier treatments", "Higher medical costs", "Fewer infections"], ans: 2 },
+                { q: "What may doctors use when antibiotics no longer work?", opts: ["Vitamins", "Herbal remedies only", "Stronger and more expensive drugs", "No treatment"], ans: 2 },
+                { q: "Who should prescribe antibiotics responsibly?", opts: ["Patients", "Farmers", "Healthcare professionals", "Teachers"], ans: 2 },
+                { q: "What role do public awareness campaigns play?", opts: ["Selling medicines", "Educating people about proper antibiotic use", "Promoting agriculture", "Reducing hospital costs"], ans: 1 },
+                { q: "What is the main idea of the passage?", opts: ["Antibiotics are no longer useful", "Antibiotic resistance is a serious global issue", "Viruses are more dangerous than bacteria", "Agriculture is harmful"], ans: 1 }
+            ]
+        },
+        {
+            text: `Diabetes mellitus is a chronic medical condition that affects how the body processes blood glucose, commonly known as blood sugar. Glucose is an essential source of energy for the body's cells, but it must be properly regulated. This regulation is mainly controlled by a hormone called insulin, which is produced by the pancreas. There are two main types of diabetes. Type 1 diabetes occurs when the immune system mistakenly attacks and destroys insulin-producing cells in the pancreas. As a result, the body produces little or no insulin. This type is usually diagnosed in children and young adults. Type 2 diabetes, on the other hand, occurs when the body becomes resistant to insulin or does not produce enough of it. It is more common in adults and is often associated with lifestyle factors such as obesity, lack of physical activity, and poor diet. Common symptoms of diabetes include frequent urination, excessive thirst, fatigue, blurred vision, and slow healing of wounds. If left untreated, diabetes can lead to serious complications such as heart disease, kidney failure, nerve damage, and vision loss. Diagnosis of diabetes is usually made through blood tests that measure glucose levels. Management of the disease includes maintaining a healthy diet, regular physical activity, monitoring blood sugar levels, and in some cases, taking medication or insulin therapy. Prevention of Type 2 diabetes is possible through lifestyle changes such as eating a balanced diet, exercising regularly, and maintaining a healthy weight. Early detection and proper management are key to reducing the risk of complications and improving quality of life for individuals with diabetes.`,
+            qs: [
+                { q: "What is the main function of insulin?", opts: ["To digest food", "To regulate blood sugar levels", "To increase body temperature", "To fight infections"], ans: 1 },
+                { q: "Where is insulin produced?", opts: ["Liver", "Kidneys", "Pancreas", "Heart"], ans: 2 },
+                { q: "What happens in Type 1 diabetes?", opts: ["The body becomes resistant to insulin", "The pancreas produces too much insulin", "The immune system destroys insulin-producing cells", "The body stores too much glucose"], ans: 2 },
+                { q: "Which type of diabetes is commonly linked to lifestyle factors?", opts: ["Type 1 diabetes", "Type 2 diabetes", "Gestational diabetes", "Genetic diabetes"], ans: 1 },
+                { q: "Which of the following is NOT a symptom of diabetes?", opts: ["Frequent urination", "Blurred vision", "Weight gain only", "Fatigue"], ans: 2 },
+                { q: "What is a possible complication of untreated diabetes?", opts: ["Hair growth", "Heart disease", "Strong bones", "Improved vision"], ans: 1 },
+                { q: "How is diabetes commonly diagnosed?", opts: ["Urine color test", "Blood glucose test", "X-ray", "MRI scan"], ans: 1 },
+                { q: "Which of the following helps manage diabetes?", opts: ["Eating unhealthy food", "Avoiding exercise", "Monitoring blood sugar levels", "Ignoring symptoms"], ans: 2 },
+                { q: "Type 2 diabetes can often be prevented by:", opts: ["Taking antibiotics", "Avoiding sleep", "Maintaining a healthy lifestyle", "Drinking more water only"], ans: 2 },
+                { q: "What is the main idea of the passage?", opts: ["Diabetes is a minor disease", "Diabetes only affects children", "Diabetes is a serious condition that requires management", "Diabetes cannot be treated"], ans: 2 }
+            ]
+        }
+    ];
+
+    // General Questions Pool (90 extracted questions for non-overlapping assignments)
+    const generalPool = [
+        { q: "What does the prefix 'hyper-' mean?", opts: ["Below normal", "Excessive or above normal", "Around", "Within"], ans: 1 },
+        { q: "The suffix '-itis' refers to:", opts: ["Surgical removal", "Disease condition", "Inflammation", "Study of"], ans: 2 },
+        { q: "What does the prefix 'brady-' mean?", opts: ["Fast", "Slow", "Pain", "Large"], ans: 1 },
+        { q: "The suffix '-ectomy' means:", opts: ["Examination", "Surgical removal", "Enlargement", "Incision"], ans: 1 },
+        { q: "What does the prefix 'hypo-' indicate?", opts: ["Above normal", "Equal", "Below normal", "Around"], ans: 2 },
+        { q: "What does the suffix '-ology' refer to?", opts: ["Treatment", "Disease", "Study of", "Recording"], ans: 2 },
+        { q: "She ___ to the gym every morning.", opts: ["go", "goes", "going", "gone"], ans: 1 },
+        { q: "The book is ___ the table.", opts: ["in", "on", "at", "by"], ans: 1 },
+        { q: "Which of the following is a noun?", opts: ["Quickly", "Happiness", "Run", "Beautiful"], ans: 1 },
+        { q: "He is a ___ student.", opts: ["quickly", "quick", "quickest", "quickness"], ans: 1 },
+        { q: "She sings very ___", opts: ["beautiful", "beauty", "beautifully", "beautify"], ans: 2 },
+        { q: "They ___ watching a movie now.", opts: ["is", "are", "am", "be"], ans: 1 },
+        { q: "We will meet ___ Monday.", opts: ["in", "on", "at", "by"], ans: 1 },
+        { q: "Identify the noun in the sentence: The dog barked loudly.", opts: ["dog", "barked", "loudly", "the"], ans: 0 },
+        { q: "Which word is an adjective?", opts: ["Slowly", "Strong", "Strength", "Strongly"], ans: 1 },
+        { q: "He completed the work ___", opts: ["careful", "carefully", "care", "caring"], ans: 1 },
+        { q: "She usually ___ to school by bus.", opts: ["go", "goes", "going", "gone"], ans: 1 },
+        { q: "They ___ football right now.", opts: ["play", "played", "are playing", "will play"], ans: 2 },
+        { q: "He ___ his homework yesterday.", opts: ["does", "did", "doing", "do"], ans: 1 },
+        { q: "I ___ TV when she called me.", opts: ["watch", "watched", "was watching", "am watching"], ans: 2 },
+        { q: "We ___ visit our grandparents tomorrow.", opts: ["visited", "visits", "will visit", "visiting"], ans: 2 },
+        { q: "She ___ buy a new phone next week.", opts: ["is going to", "goes to", "went to", "going to"], ans: 0 },
+        { q: "The meeting is ___ Monday.", opts: ["in", "at", "on", "by"], ans: 2 },
+        { q: "The book is ___ the table.", opts: ["in", "on", "at", "under"], ans: 1 },
+        { q: "She walked ___ the room quietly.", opts: ["in", "into", "at", "on"], ans: 1 },
+        { q: "They ___ in Cairo ___ 2020.", opts: ["live / since", "lived / for", "have lived / since", "living / in"], ans: 2 },
+        { q: "I love to go swimming at the beach ___ summer.", opts: ["at", "in", "on"], ans: 1 },
+        { q: "Which of the following cannot be a supporting sentence for the topic sentence 'Candy is not a healthy treat.'", opts: ["It tastes really good.", "Candy contains high amounts of sugar.", "You can find many artificial additives in candy.", "Eating too much candy can give cavities."], ans: 0 },
+        { q: "To avoid gaining ..., researchers suggest that going for a longer walk...", opts: ["health", "wealth", "intelligence", "weight"], ans: 3 },
+        { q: "Which sentence error does the underlined part contain? 'More than three-quarter of the class scored more than 60 percent marks in the last semester, few failed though'.", opts: ["Fragment", "Sentence", "Comma splice", "Fused sentence"], ans: 2 },
+        { q: "Identify the type of subject in the sentence,' The report is due on Wednesday.'", opts: ["Simple", "compound", "a place", "a pronoun"], ans: 0 },
+        { q: "Many students rely on loans to pay for their ___", opts: ["Citation", "tuition", "actuation", "tutor"], ans: 1 },
+        { q: "Use of the exact words of another writer to illustrate your writing, with citing the source.", opts: ["a quotation", "an outline", "an example", "summary"], ans: 0 },
+        { q: "Identify the object in the sentence 'Amelia and her sister Nora kept their eyes on the sky searching for the comet.'", opts: ["Amelia and her sister Nora", "their eyes", "for the comet", "kept"], ans: 1 },
+        { q: "A well written paragraph must have which of the following?", opts: ["Focus on a single, coherent idea", "Consist of logically connected sentences.", "Both a and b", "None of the above."], ans: 2 },
+        { q: "Being famous is often a double-edged sword; the word double-edged means:", opts: ["mixed-blessing", "bad ending", "curse", "disadvantage"], ans: 0 },
+        { q: "After careful ---, he decided to study medicine rather than law.", opts: ["deliberate", "deliberating", "deliberation", "deliberately"], ans: 2 },
+        { q: "What is the part of speech of the underlined world in the sentence 'My parents live in Cairo.'?", opts: ["common noun", "proper noun", "pronoun", "article"], ans: 1 },
+        { q: "What time do your children usually go to bed... night?", opts: ["at", "in", "on"], ans: 0 },
+        { q: "Politicians should be accountable ___ the public who elected them.", opts: ["by", "to", "in", "on"], ans: 1 },
+        { q: "Everything ___ is measurable by weight, motion, and resistance", opts: ["physically", "mentally", "socially", "economically"], ans: 0 },
+        { q: "Flege, J. (1999) 'Age of learning and second language speech' ... The above source is:", opts: ["A chapter in an edited book.", "A book by two authors", "A website article", "A book by one author"], ans: 0 },
+        { q: "Next year, we plan to travel to Taiwan ___ September.", opts: ["at", "in", "on"], ans: 1 },
+        { q: "The press has ___ this story relentlessly.", opts: ["pursued", "purveyed", "pushed", "punched"], ans: 0 },
+        { q: "They were discussing the best way to ___ democracy.", opts: ["reduce", "accumulate", "decrease", "foster"], ans: 3 },
+        { q: "Identify the Fragment:", opts: ["It was difficult to distinguish between the different features.", "I had to choose between a wide range of features.", "There were so many features to choose from.", "Within each group, a wide range of features to choose from"], ans: 3 },
+        { q: "Leafy greens, ___ kale, have great benefits for your health", opts: ["then", "when", "yet", "such as"], ans: 3 },
+        { q: "Sauza ___ to make the recipe by the same methods his family practiced a century ago.", opts: ["endear", "endeavored", "endure", "yield"], ans: 1 },
+        { q: "My summer holiday starts ___ June. Hooray!", opts: ["at", "in", "on"], ans: 1 },
+        { q: "What's the best paraphrase of the following statement? 'According to the study, 72% of all children and 89% of adolescents have at least one device in their sleep environment.'", opts: ["The study claims that 72 percent of children have at least one device in their sleep environment.", "The study concluded that a minimum of one device is present in most young people's sleeping environments.", "The study found that more than half of children and adolescents have at least one device in their sleep environment.", "According to the study, children and adolescents need to minimize the devices in their sleep environment."], ans: 1 },
+        { q: "My friend wants to have a party... his birthday.", opts: ["at", "in", "on"], ans: 2 },
+        { q: "The war has reared its ugly head again; the underlined idiom means---", opts: ["Something pleasant appears", "something neutral appears", "something bad appears", "something funny appears"], ans: 2 },
+        { q: "Students who spent a lot of time on foreign policy and how it is affected by domestic issues are majoring in", opts: ["Hotel administration", "humanities", "political science", "agriculture"], ans: 2 },
+        { q: "Although my dog runs away sometimes, it ___ returns home after a few hours.", opts: ["inevitable", "inevitably", "inevitability", "unavailable"], ans: 1 },
+        { q: "Cutting and pasting an article from a website, with no acknowledgement of the source.", opts: ["Research", "Citation", "Plagiarism", "Paraphrase"], ans: 2 },
+        { q: "What is the part of speech of the underlined word in the sentence 'She was very impressed with her results.' (impressed)", opts: ["Preposition", "Adverb", "Conjunction", "Adjective"], ans: 3 }, // Note: assuming 'impressed' is underlined based on key
+        { q: "When someone's name is not given or known, it is called----------.", opts: ["synonymy", "anatomy", "anonymity", "antonym"], ans: 2 },
+        { q: "Identify the type of the underlined verb in the sentence 'They weren't dangerous criminals; they were detectives in disguise.'", opts: ["Linking", "Action", "Helping", "Modal"], ans: 0 },
+        { q: "Identify the type of the underlined verb in the sentence 'The Internet is also used for communicating...'", opts: ["Linking", "Action", "Modal", "Helping"], ans: 3 }, // Based on key
+        { q: "When you try to increase the range of things that someone knows about or has experienced, you -------your horizons.", opts: ["expand", "reduce", "decrease", "diminish"], ans: 0 },
+        { q: "Eleanor got up ___ went to the restroom.", opts: ["and", "or", "but", "for"], ans: 0 },
+        { q: "If you harm an animal while visiting the wildlife ___, you'll be arrested and charged with a federal crime.", opts: ["refugee", "refuge", "reference", "refugium"], ans: 1 },
+        { q: "Mona needed some money ___ she borrowed some from her parents.", opts: ["nor", "or", "so", "for"], ans: 2 },
+        { q: "Would you like orange juice ___ apple juice?", opts: ["for", "or", "so", "but"], ans: 1 },
+        { q: "The ability to share someone else's feelings or experiences by imagining what it would be like to be in their situation is called", opts: ["sympathy", "empathize", "emphasis", "emphatic"], ans: 0 },
+        { q: "___ exercise and a healthy diet are vital to overall good health.", opts: ["Both", "Whether", "Although", "When"], ans: 0 },
+        { q: "Which of the following sentences is grammatically correct?", opts: ["Paying off that bill, which I should have done long ago.", "Long ago paying off that bill.", "Not having paid off that bill long ago.", "Paying off that bill should have been done long ago."], ans: 3 },
+        { q: "When things are related to things perceived through the senses as opposed to the mind, they are called", opts: ["mental", "spiritual", "physical", "cultural"], ans: 2 },
+        { q: "Which of the following sentences is grammatically correct?", opts: ["Watching the exciting game on T.V.", "Watching the game on T.V. was exciting.", "To watch the exciting game on T.V.", "Watching the exciting game on T.V."], ans: 1 },
+        { q: "You have something......... your face.", opts: ["on", "in", "at"], ans: 0 },
+        { q: "Teachers usually know who the ___ are in a class.", opts: ["bullies", "bills", "bellies", "busy"], ans: 0 },
+        { q: "What is the type of the underlined verb in the sentence 'He seems sad'?", opts: ["action verb", "linking verb", "helping verb", "modal verb"], ans: 1 },
+        { q: "You better keep quiet ___ you will be sent outside.", opts: ["because", "nevertheless", "whereas", "otherwise"], ans: 3 },
+        { q: "I'll meet you ___ the airport.", opts: ["at", "by", "on"], ans: 0 },
+        { q: "Which of the following is the Fragment?", opts: ["To make a schedule is a good idea.", "Because making out a schedule is a good idea.", "A good idea is to make out a schedule.", "Making out a schedule is a good idea."], ans: 1 },
+        { q: "Choose the following 'Recently, I attended a conference, I met Vice President of the company there'. is a", opts: ["Fragment", "Sentence", "Comma splice", "Fused sentence"], ans: 2 },
+        { q: "I can't face the ___ of moving house again.", opts: ["hassle", "hasten", "hasty", "hostile"], ans: 0 },
+        { q: "She has a house ___ the United Arab Emirates.", opts: ["in", "at", "for", "by"], ans: 0 },
+        { q: "Which of the following is the Run on sentence:", opts: ["Soha broke her mother's favorite vase, so she tried to glue it back.", "Soha broke her mother's favorite vase, she tried to glue it back.", "Soha broke her mother's favorite vase and tried to glue it back.", "Soha tried to glue back her mother's favorite vase."], ans: 1 },
+        { q: "The definition of poverty is important ___ it is the cause of some disagreement.", opts: ["since", "due to", "because of", "so"], ans: 0 },
+        { q: "Cathy's coffee ___ was so severe that she couldn't even get up in the morning without a cup of coffee.", opts: ["addict", "addiction", "addicting", "addictive"], ans: 1 },
+        { q: "An advanced class where students discuss their research is called a---", opts: ["research", "seminar", "webinar", "conference"], ans: 1 },
+        { q: "Which part is the prepositional phrase in the sentence 'We will have a grammar review before the exam.'?", opts: ["before", "before the exam", "a grammar review", "We will"], ans: 1 },
+        { q: "I fell asleep ___ I was watching TV.", opts: ["nor", "while", "until", "otherwise"], ans: 1 },
+        { q: "Identify the subject of the sentence 'The man from Egypt, living next-door, is a dentist.'", opts: ["The man", "from New York", "next-door", "The man from New York, living next-door"], ans: 3 }, // Matching the key logic given
+        { q: "Which sentence error does the underlined part contain? 'Beware of a very attractive offer it may just be a bait to catch you'.", opts: ["Fragment", "Sentence", "Comma splice", "Fused sentence"], ans: 3 },
+        { q: "Choose the best concluding sentence for this paragraph: Farmers' markets are lively and great fun to attend...", opts: ["Farmers' markets are so much fun, so everyone should go to one!", "I love eating food from the Farmer's Market.", "I go to the Farmer's Market every week.", "Music at the Farmer's Market is often cheap to buy"], ans: 0 },
+        { q: "What is the part of speech of the underlined word in the sentence 'Have we bought enough chairs?' (enough)", opts: ["Adjective", "Conjunction", "Pronoun", "Noun"], ans: 0 },
+        { q: "What is the object in the sentence 'Fourth year students and third year students submitted their assignments on time?", opts: ["their assignments", "on time", "third year", "students"], ans: 0 },
+        { q: "We have to do more to ___ the environment from pollution.", opts: ["protection", "protective", "protect", "protecting"], ans: 2 }
+    ];
+
+    // Quiz Configurations
+    const quizzes = {
+        "1": { pass: "2019", passageObj: passages[0], genStart: 0, genCount: 25 },
+        "2": { pass: "2020", passageObj: passages[1], genStart: 25, genCount: 25 },
+        "3": { pass: "2021", passageObj: passages[2], genStart: 50, genCount: 20 },
+        "4": { pass: "2022", passageObj: passages[3], genStart: 70, genCount: 20 }
+    };
+
+    let currentQuestions = [];
+
+    function startQuiz() {
+        const selectedModel = document.getElementById('quiz-select').value;
+        const passwordInput = document.getElementById('quiz-password').value;
+        const errorMsg = document.getElementById('login-error');
+        
+        const quizConfig = quizzes[selectedModel];
+        
+        if (passwordInput === quizConfig.pass) {
+            errorMsg.style.display = 'none';
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            renderQuiz(quizConfig);
+        } else {
+            errorMsg.style.display = 'block';
+        }
+    }
+
+    function renderQuiz(config) {
+        currentQuestions = [];
+        const passageContainer = document.getElementById('passage-container');
+        const questionsContainer = document.getElementById('questions-container');
+        
+        passageContainer.innerHTML = '';
+        questionsContainer.innerHTML = '';
+
+        // Add passage text
+        const passageBox = document.createElement('div');
+        passageBox.className = 'passage-box';
+        passageBox.innerHTML = `<h3>Reading Comprehension Passage</h3><p>${config.passageObj.text}</p>`;
+        passageContainer.appendChild(passageBox);
+
+        // Add passage questions
+        config.passageObj.qs.forEach(q => currentQuestions.push(q));
+        
+        // Add general questions
+        const genQs = generalPool.slice(config.genStart, config.genStart + config.genCount);
+        genQs.forEach(q => currentQuestions.push(q));
+
+        // Render all questions
+        currentQuestions.forEach((qData, index) => {
+            const qNum = index + 1;
+            const alphabet = ['a.', 'b.', 'c.', 'd.'];
+            
+            let optionsHTML = '';
+            qData.opts.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label class="option-label">
+                        <input type="radio" name="q${qNum}" value="${optIndex}">
+                        ${alphabet[optIndex]} ${opt}
+                    </label>
+                `;
+            });
+
+            const qHTML = `
+                <div class="question-wrapper">
+                    <div class="q-info">
+                        <strong>Question ${qNum}</strong>
+                        <span id="status-q${qNum}">Not yet answered</span>
+                        <span>Marked out of 1.00</span>
+                        <div class="flag">Flag question</div>
+                    </div>
+                    <div class="q-content">
+                        <div class="q-text">${qData.q}</div>
+                        ${optionsHTML}
+                        <a class="clear-choice" onclick="clearChoice('q${qNum}')">Clear my choice</a>
+                    </div>
+                </div>
+            `;
+            questionsContainer.innerHTML += qHTML;
+        });
+
+        // Add event listeners to update status
+        setTimeout(() => {
+            const radios = document.querySelectorAll('input[type="radio"]');
+            radios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    document.getElementById(`status-${this.name}`).innerText = "Answer saved";
+                });
+            });
+        }, 100);
+    }
+
+    function clearChoice(qName) {
+        const radios = document.getElementsByName(qName);
+        for(let i=0; i<radios.length; i++) radios[i].checked = false;
+        document.getElementById(`status-${qName}`).innerText = "Not yet answered";
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        
+        currentQuestions.forEach((qData, index) => {
+            const qNum = index + 1;
+            const selected = document.querySelector(`input[name="q${qNum}"]:checked`);
+            if (selected && parseInt(selected.value) === qData.ans) {
+                score++;
+            }
+        });
+
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+        
+        document.getElementById('score-text').innerText = `${score} / 30`;
+        
+        let msg = "";
+        const percentage = (score / 30) * 100;
+        
+        if (percentage >= 90) {
+            msg = "يا دحيح الدفعة! عاش يا وحش، بس كفاية مذاكرة عينك هتبوظ.";
+        } else if (percentage >= 70) {
+            msg = "عاش يا محمد! درجة حلوة بس كان ممكن تقفل لو بطلت سرحان.";
+        } else if (percentage >= 50) {
+            msg = "بالعافية ناجح! حاول تذاكر المرة الجاية بدل ما انت مقضيها.";
+        } else {
+            msg = "بصراحة مستوى مبهر من الفشل.. روح نام أحسن يا صاحبي.";
+        }
+        
+        document.getElementById('sarcastic-text').innerText = msg;
+    }
+</script>
+
+</body>
+</html>
